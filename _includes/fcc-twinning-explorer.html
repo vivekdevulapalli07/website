@@ -1,0 +1,363 @@
+<!-- FCC Twinning by Partial Dislocations: 3D explorer (Three.js r128).
+     Master copy: styles and element ids are namespaced (.tw-root / tw-*) for the site;
+     the model and chapter code are unchanged from the standalone version. -->
+{% raw %}
+<style>
+  .tw-root{--panel:#ffffff;--line:#dde3e8;--txt:#2b3440;--mut:#5c6773;--ink:#14202b;--tint:#f3f6f8;--acc:#0c4466;--acc2:#1d6fa3;--fcc:#59c26a;--hcp:#ef5350;
+    color:var(--txt);font:14px/1.5 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0 0 1.5rem}
+  .tw-root,.tw-root *{box-sizing:border-box}
+  .tw-root #tw-app{display:flex;height:clamp(540px,75vh,720px);width:100%;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
+  .tw-root #tw-view{flex:1;position:relative;min-width:0;background:#0f1115}
+  .tw-root canvas{display:block;width:100%;height:100%;touch-action:none}
+  .tw-root #tw-hud{position:absolute;left:10px;top:10px;right:10px;display:flex;flex-direction:column;gap:6px;pointer-events:none;align-items:flex-start}
+  .tw-root .legend{background:rgba(15,17,21,.78);border:1px solid #2a2f3a;border-radius:8px;padding:7px 10px;font-size:12px;line-height:1.5;color:#c3c9d4;backdrop-filter:blur(4px)}
+  .tw-root .legend b{color:#e6e8ee}
+  .tw-root .sw{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+  .tw-root #tw-toolbar{position:absolute;left:10px;right:10px;bottom:10px;display:flex;gap:4px;flex-wrap:wrap}
+  .tw-root #tw-panel{width:370px;max-width:46%;background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
+  .tw-root #tw-tabs{display:flex;border-bottom:1px solid var(--line);background:var(--tint)}
+  .tw-root #tw-tabs button{flex:1;background:none;border:0;color:var(--mut);padding:10px 4px;font:inherit;font-size:12px;cursor:pointer;border-bottom:2px solid transparent}
+  .tw-root #tw-tabs button:hover{color:var(--ink)}
+  .tw-root #tw-tabs button.on{color:var(--acc);border-bottom-color:var(--acc);font-weight:600;background:var(--panel)}
+  .tw-root #tw-body{flex:1;overflow:auto;padding:14px 16px 24px}
+  .tw-root h2{font-size:17px;margin:0 0 8px;color:var(--ink)}
+  .tw-root h3{font-family:inherit;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:18px 0 6px}
+  .tw-root p{margin:0 0 10px;color:var(--txt)}
+  .tw-root .ctl{margin:8px 0}
+  .tw-root .ctl label{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mut);margin-bottom:2px}
+  .tw-root .ctl label span{color:var(--ink);font-variant-numeric:tabular-nums}
+  .tw-root input[type=range]{width:100%;accent-color:var(--acc)}
+  .tw-root button.b{background:#fff;border:1px solid var(--line);color:var(--ink);border-radius:6px;padding:5px 10px;cursor:pointer;font:inherit;font-size:13px;line-height:1.35;margin:2px 4px 2px 0;text-align:left}
+  .tw-root button.b:hover{border-color:var(--acc2)}
+  .tw-root button.b.p{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:600}
+  .tw-root button.b.p:hover{background:var(--acc2);border-color:var(--acc2)}
+  .tw-root button.b.on{border-color:var(--acc2);color:var(--acc2);background:#eaf3fa}
+  .tw-root #tw-toolbar button.b{background:rgba(255,255,255,.92);font-size:12px;padding:4px 8px}
+  .tw-root .row{display:flex;flex-wrap:wrap;gap:2px;align-items:center}
+  .tw-root .kv{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:13px;background:var(--tint);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:8px 0}
+  .tw-root .kv div:nth-child(even){text-align:right;font-variant-numeric:tabular-nums;color:var(--acc);font-weight:600}
+  .tw-root #tw-stack{display:flex;gap:3px;flex-wrap:wrap;margin:6px 0}
+  .tw-root .chip{width:26px;height:26px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;background:var(--tint);border:1px solid var(--line)}
+  .tw-root .chip.h{background:rgba(239,83,80,.15);border-color:var(--hcp);color:#b3261e}
+  .tw-root .chip.f{color:#2e7d3e}
+  .tw-root code{background:var(--tint);border:1px solid var(--line);border-radius:4px;padding:1px 4px;font-size:12px;color:var(--ink)}
+  .tw-root .note{font-size:12.5px;color:var(--mut);border-left:3px solid var(--line);padding-left:8px;margin:8px 0}
+  .tw-root .q{font-weight:600;color:var(--acc);margin-top:14px}
+  @media (max-width:800px){
+    .tw-root #tw-app{flex-direction:column;height:auto;min-height:0}
+    .tw-root #tw-view{flex:none;height:58vh;min-height:340px}
+    .tw-root #tw-panel{width:100%;max-width:none;border-left:0;border-top:1px solid var(--line)}
+    .tw-root #tw-body{overflow:visible}
+  }
+</style>
+<div class="tw-root">
+<div id="tw-app">
+  <div id="tw-view">
+    <canvas id="tw-c"></canvas>
+    <div id="tw-hud">
+      <div class="legend" id="tw-legend"></div>
+      <div class="legend">Drag to orbit · wheel / pinch to zoom</div>
+    </div>
+    <div id="tw-toolbar">
+      <button class="b" data-act="iso">Isometric</button>
+      <button class="b" data-act="side">Side view ⟨110⟩</button>
+      <button class="b" data-act="top">Top view [111]</button>
+      <button class="b" id="tw-bColor" data-act="color">Colour: environment</button>
+      <button class="b" id="tw-bSlice" data-act="slice">Slice at probe: off</button>
+    </div>
+  </div>
+  <aside id="tw-panel">
+    <div id="tw-tabs"></div>
+    <div id="tw-body">
+      <div id="tw-chapter"></div>
+      <h3>Stacking sequence at the probe (bottom → top)</h3>
+      <div class="ctl"><label>Probe position x <span id="tw-probeV"></span></label><input type="range" id="tw-probe" min="0.3" max="19.7" step="0.1" value="6"></div>
+      <div id="tw-stack"></div>
+      <div id="tw-seq" style="font-family:ui-monospace,monospace;font-size:13px;letter-spacing:.15em;color:var(--mut)"></div>
+    </div>
+  </aside>
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+const root=document.querySelector('.tw-root');
+const $=id=>document.getElementById('tw-'+id);
+// ───────────────────────── geometry of the model ─────────────────────────
+// Units: nearest-neighbour spacing d = 1  (d = a/√2).  {111} planes are horizontal (y up = [111]).
+const NL = 12;                       // number of {111} layers
+const W = 20, DEP = 8;               // slab size in-plane (x along ⟨110⟩, z)
+const H = Math.sqrt(2/3);            // interplanar spacing d111 = a/√3 = d·√(2/3)
+const S3 = Math.sqrt(3);
+// In-plane hexagonal net: a1=(1,0), a2=(1/2,√3/2).   A→B hollow vector δ1 = a/6[112]-type = (a1+a2)/3
+const D1 = [0.5,  S3/6];   // Shockley partial, letter shift +1  (A→B→C→A)
+const D2 = [0.5, -S3/6];   // the other Shockley partial, letter shift −1 ;  D1 + D2 = a1 = perfect a/2⟨110⟩
+const BP = 1/S3;           // |δ| in units of d
+
+// atoms: base positions (before any slip)
+const atoms = [];
+for (let k=0;k<NL;k++){
+  const off = (k%3);
+  for (let j=-3;j<=Math.ceil(DEP/(S3/2))+3;j++){
+    for (let i=-14;i<=W+2;i++){
+      const x = i + 0.5*j + off*D1[0], z = (S3/2)*j + off*D1[1];
+      if (x>=0 && x<=W && z>=0 && z<=DEP) atoms.push({k, xb:x, zb:z});
+    }
+  }
+}
+
+// ───────────────────────── state ─────────────────────────
+let partials = [];      // {p: glide plane (shears layers k>p), s: front x, target, b:[bx,bz], ls:+1/-1, col}
+let colorMode = 'env';  // 'env' | 'abc'
+let slice = false;
+let probeX = 6;
+let obstacle = null;    // x of a blocking grain boundary (drawn), or null
+let sourceGB = false;   // draw GB at x=0
+let ribbon = null;      // {p, x0, x1}
+let incoming = null;    // animated incoming lattice dislocation marker
+let residual = null;    // sessile residual marker position
+let infoHook = null;    // per-chapter live readout updater
+
+function nAt(k, xb){ let n=0; for(const q of partials) if(q.p<k && xb<q.s) n+=q.ls; return n; }
+function letterAt(k, xb){ return (((k + nAt(k,xb))%3)+3)%3; }
+function dispAt(k, xb){ let dx=0,dz=0; for(const q of partials) if(q.p<k && xb<q.s){dx+=q.b[0];dz+=q.b[1];} return [dx,dz]; }
+function envAt(k, xb){ if(k===0||k===NL-1) return 'surf'; return letterAt(k-1,xb)===letterAt(k+1,xb) ? 'hcp' : 'fcc'; }
+
+// ───────────────────────── three.js scene ─────────────────────────
+const canvas = $('c');
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x0f1115);
+const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 2000);
+const target = new THREE.Vector3(W/2+1, (NL-1)*H/2, DEP/2);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x334455, 0.9));
+const dl = new THREE.DirectionalLight(0xffffff, 0.8); dl.position.set(10,30,15); scene.add(dl);
+const dl2 = new THREE.DirectionalLight(0xffffff, 0.3); dl2.position.set(-10,5,-15); scene.add(dl2);
+
+const sphereGeo = new THREE.SphereGeometry(0.33, 18, 14);
+const atomMat = new THREE.MeshStandardMaterial({roughness:0.55, metalness:0.1});
+const inst = new THREE.InstancedMesh(sphereGeo, atomMat, atoms.length);
+inst.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+scene.add(inst);
+const C = {fcc:new THREE.Color(0x59c26a), hcp:new THREE.Color(0xef5350), surf:new THREE.Color(0x8a93a3),
+           A:new THREE.Color(0x4f8df7), B:new THREE.Color(0xf5a623), C:new THREE.Color(0xd96bff)};
+const _m = new THREE.Matrix4(), _c = new THREE.Color();
+
+// ground slab outline
+const grid=new THREE.GridHelper(40, 40, 0x263040, 0x1b212c); grid.position.set(W/2, -0.6, DEP/2); scene.add(grid);
+
+// dynamic objects
+const dyn = new THREE.Group(); scene.add(dyn);
+const cylGeo = new THREE.CylinderGeometry(0.09,0.09,DEP+1.2,10);
+function clearDyn(){ dyn.traverse(o=>{ if(o.geometry&&o.geometry!==cylGeo) o.geometry.dispose(); if(o.material) o.material.dispose(); }); while(dyn.children.length) dyn.remove(dyn.children[0]); }
+let dynSig='';
+function dynSignature(){ return partials.map(q=>q.p+':'+q.s.toFixed(3)+':'+q.ls).join('|')+'#'+(ribbon?ribbon.p+':'+ribbon.x0.toFixed(3)+':'+ribbon.x1.toFixed(3):'')+'#'+obstacle+'#'+sourceGB+'#'+probeX+'#'+(incoming?incoming.x.toFixed(3)+':'+incoming.y.toFixed(3):'')+'#'+(residual?residual.x+':'+residual.y:''); }
+function addLine(x,y,col){ const m=new THREE.Mesh(cylGeo,new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:0.5})); m.rotation.x=Math.PI/2; m.position.set(x,y,DEP/2); dyn.add(m); return m; }
+function addArrow(x,y,b,col){ const d=new THREE.Vector3(b[0],0,b[1]).normalize(); const a=new THREE.ArrowHelper(d,new THREE.Vector3(x,y+0.35,DEP+0.9),1.4,col,0.45,0.3); dyn.add(a); }
+function addPlane(x,col,op){ const g=new THREE.PlaneGeometry(DEP+2,(NL+1)*H); const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:op,side:THREE.DoubleSide,depthWrite:false})); m.rotation.y=Math.PI/2; m.position.set(x,(NL-1)*H/2,DEP/2); dyn.add(m); }
+
+function buildDyn(){
+  const sig=dynSignature(); if(sig===dynSig) return; dynSig=sig;
+  clearDyn();
+  for(const q of partials){
+    const y=(q.p+0.5)*H; addLine(q.s,y,q.col); addArrow(q.s,y,q.b,q.col);
+  }
+  if(ribbon){ const x0=ribbon.x0,x1=ribbon.x1; if(x1>x0+0.05){ const g=new THREE.PlaneGeometry(x1-x0,DEP+1); const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xffd27a,transparent:true,opacity:0.22,side:THREE.DoubleSide,depthWrite:false})); m.rotation.x=Math.PI/2; m.position.set((x0+x1)/2,(ribbon.p+0.5)*H,DEP/2); dyn.add(m);} }
+  if(obstacle!==null) addPlane(obstacle,0x9aa3b2,0.18);
+  if(sourceGB) addPlane(0,0x38bdf8,0.14);
+  // probe line
+  const pg=new THREE.CylinderGeometry(0.03,0.03,(NL+1)*H,6); const pm=new THREE.Mesh(pg,new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.5})); pm.position.set(probeX,(NL-1)*H/2,-0.4); dyn.add(pm);
+  if(incoming){ const m=addLine(incoming.x,incoming.y,0x38bdf8); m.scale.set(1.3,1,1.3); }
+  if(residual){ const g=new THREE.SphereGeometry(0.28,12,10); const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0xdddddd,emissive:0x666666})); m.position.set(residual.x,residual.y,DEP+0.9); dyn.add(m); }
+}
+
+function updateAtoms(){
+  for(let i=0;i<atoms.length;i++){
+    const a=atoms[i]; const [dx,dz]=dispAt(a.k,a.xb);
+    let sc=1; if(slice && Math.abs(a.xb-probeX)>1.0) sc=0;
+    _m.makeScale(sc,sc,sc); _m.setPosition(a.xb+dx, a.k*H, a.zb+dz); inst.setMatrixAt(i,_m);
+    if(colorMode==='env'){ _c.copy(C[envAt(a.k,a.xb)]); } else { _c.copy(C['ABC'[letterAt(a.k,a.xb)]]); }
+    inst.setColorAt(i,_c);
+  }
+  inst.instanceMatrix.needsUpdate=true; inst.instanceColor.needsUpdate=true;
+}
+
+// ───────────────────────── orbit camera ─────────────────────────
+const cam={theta:0.55, phi:1.12, r:34, fov:40};
+function updateCam(){ camera.position.set(target.x+cam.r*Math.sin(cam.phi)*Math.cos(cam.theta), target.y+cam.r*Math.cos(cam.phi), target.z+cam.r*Math.sin(cam.phi)*Math.sin(cam.theta)); camera.fov=cam.fov; camera.updateProjectionMatrix(); camera.lookAt(target); }
+function preset(n){ if(n==='iso'){Object.assign(cam,{theta:0.55,phi:1.12,r:34,fov:40});} if(n==='side'){Object.assign(cam,{theta:0,phi:Math.PI/2,r:260,fov:6});} if(n==='top'){Object.assign(cam,{theta:0.001,phi:0.02,r:60,fov:30});} updateCam(); }
+let drag=null, pinch=null;
+canvas.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY}; canvas.setPointerCapture(e.pointerId);});
+canvas.addEventListener('pointermove',e=>{ if(!drag) return; cam.theta+=(e.clientX-drag.x)*0.006; cam.phi-=(e.clientY-drag.y)*0.006; cam.phi=Math.max(0.02,Math.min(Math.PI-0.02,cam.phi)); drag={x:e.clientX,y:e.clientY}; updateCam(); });
+canvas.addEventListener('pointerup',()=>drag=null);
+canvas.addEventListener('wheel',e=>{e.preventDefault(); cam.r*=Math.exp(e.deltaY*0.0012); cam.r=Math.max(6,Math.min(600,cam.r)); updateCam();},{passive:false});
+canvas.addEventListener('touchstart',e=>{ if(e.touches.length===2){ pinch=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY); drag=null; } },{passive:true});
+canvas.addEventListener('touchmove',e=>{ if(e.touches.length===2&&pinch){ const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY); cam.r*=pinch/d; cam.r=Math.max(6,Math.min(600,cam.r)); pinch=d; updateCam(); } },{passive:true});
+canvas.addEventListener('touchend',()=>pinch=null);
+function resize(){ const w=canvas.clientWidth,h=canvas.clientHeight; renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix(); }
+window.addEventListener('resize',resize);
+
+// ───────────────────────── toolbar ─────────────────────────
+function toggleColor(){ colorMode = colorMode==='env'?'abc':'env'; $('bColor').textContent='Colour: '+(colorMode==='env'?'environment':'A / B / C'); legend(); }
+function toggleSlice(){ slice=!slice; $('bSlice').textContent='Slice at probe: '+(slice?'on':'off'); }
+function legend(){
+  const L=$('legend');
+  L.innerHTML = colorMode==='env'
+   ? `<span class="sw" style="background:#59c26a"></span>FCC environment &nbsp; <span class="sw" style="background:#ef5350"></span>HCP-like (fault / twin boundary) &nbsp; <span class="sw" style="background:#8a93a3"></span>free surface<br><span class="sw" style="background:#f5a623"></span>twinning partial (letter +1) &nbsp; <span class="sw" style="background:#38bdf8"></span>trailing / opposite partial (letter −1)`
+   : `<span class="sw" style="background:#4f8df7"></span>A site &nbsp; <span class="sw" style="background:#f5a623"></span>B site &nbsp; <span class="sw" style="background:#d96bff"></span>C site<br>Letter = (layer index + number of partials passed below) mod 3`;
+}
+$('probe').addEventListener('input',e=>{probeX=+e.target.value;});
+
+// ───────────────────────── helpers for controls ─────────────────────────
+const ch=$('chapter');
+function slider(id,label,min,max,step,val,fn){ const d=document.createElement('div'); d.className='ctl'; d.innerHTML=`<label>${label}<span id="tw-${id}V">${val}</span></label><input type="range" id="tw-${id}" min="${min}" max="${max}" step="${step}" value="${val}">`; ch.appendChild(d); const r=d.querySelector('input'); r.addEventListener('input',()=>{d.querySelector('span').textContent=r.value; fn(+r.value);}); return r; }
+function btn(label,fn,cls='b'){ const b=document.createElement('button'); b.className=cls; b.textContent=label; b.onclick=fn; return b; }
+function html(s){ const d=document.createElement('div'); d.innerHTML=s; ch.appendChild(d); return d; }
+function mk(p,s,ls,target){ return {p, s, target:(target===undefined?s:target), ls, b: ls>0?D1:D2, col: ls>0?0xf5a623:0x38bdf8}; }
+function resetState(){ partials=[]; obstacle=null; sourceGB=false; ribbon=null; incoming=null; residual=null; infoHook=null; ch.innerHTML=''; }
+
+// ───────────────────────── chapters ─────────────────────────
+const chapters = [
+{ name:'1 · Lattice', build(){
+  html(`<h2>Close-packed stacking: ABCABC…</h2>
+  <p>FCC is a stack of close-packed {111} planes. Each plane sits in the hollows of the one below, and there are always <b>two</b> sets of hollows to choose from. FCC chooses "the next one" every time: A→B→C→A. HCP would alternate: A→B→A.</p>
+  <p>Colour by <b>environment</b> works like common-neighbour analysis in OVITO: an atom is "HCP-like" (red) if the plane above and the plane below sit on the <em>same</em> letter. In a perfect FCC crystal nothing is red.</p>
+  <div class="note">Try <b>Side view ⟨110⟩</b> + <b>Slice</b>: that is the projection you see in HRTEM, with the three A/B/C column positions and the zig-zag of the stacking. Switch to <b>Colour: A/B/C</b> to see the letters directly.</div>
+  <p class="q">The vector that matters</p>
+  <p>Moving a whole plane from a B hollow to a C hollow is a translation of <code>a/6⟨112⟩</code> — a <b>Shockley partial</b>, length a/√6 ≈ 0.58 d. It is not a lattice vector, so wherever its sweep stops, a defect (the dislocation line) is left behind. Three of them in a row (3 × a/6[112] = a/2[112]) <em>is</em> a lattice vector — this is why the stacking letters repeat with period 3.</p>`);
+}},
+
+{ name:'2 · One partial', build(){
+  partials=[mk(5,0,+1)];
+  html(`<h2>One Shockley partial = one stacking fault</h2>
+  <p>Drag the partial across its glide plane (between layers 5 and 6). Every atom <em>behind</em> the front, in <em>every</em> plane above the glide plane, is shifted by b = a/6⟨112⟩. Atoms jump from B-hollows to C-hollows, C→A, A→B.</p>`);
+  slider('s2','Partial front position s',0,W,0.05,0,v=>{partials[0].s=v;partials[0].target=v;});
+  slider('p2','Glide plane (below layer index)',1,9,1,5,v=>{partials[0].p=v;});
+  const r=html(`<div class="row"></div>`).firstChild;
+  r.appendChild(btn('▶ Sweep across',()=>{partials[0].s=0; partials[0].target=W; $('s2').value=W; $('s2V').textContent=W;},'b p'));
+  r.appendChild(btn('↺ Reset',()=>{partials[0].s=0;partials[0].target=0; $('s2').value=0; $('s2V').textContent=0;}));
+  html(`<p class="q">Where is the partial dislocation?</p>
+  <p>It is the <b>line</b> (orange rod) that separates the slipped from the unslipped part of the plane. Left of it the stacking is ABCAB<b>C</b>→ABCA<b>C</b>ABC: two neighbouring planes now have HCP-like surroundings (red) — an <b>intrinsic stacking fault</b>, exactly one missing plane's worth of sequence. Right of the line the crystal is still perfect. The fault cannot end in the crystal except on its bounding partial.</p>
+  <p>Set the probe to the left and right of the line and compare the readout below. Then use <b>Side view + Slice</b> on both sides: the stacking zig-zag reverses for two planes.</p>
+  <p class="q">Why a partial and not a full dislocation?</p>
+  <p>A full a/2⟨110⟩ slip step restores the perfect lattice but requires atoms to climb <em>over</em> their neighbours. The a/6⟨112⟩ step goes hollow-to-hollow — a much lower-energy path. Chapter 3 shows why FCC dislocations always split this way, and what the stacking-fault energy has to say about it.</p>`);
+}},
+
+{ name:'3 · SFE', build(){
+  const P=5; partials=[mk(P,10,+1), mk(P,10,-1)]; ribbon={p:P,x0:10,x1:10};
+  const mats={Ag:{g:22,G:30,b:0.289},Au:{g:32,G:27,b:0.288},Cu:{g:45,G:48,b:0.256},Ni:{g:125,G:76,b:0.249},Al:{g:166,G:26,b:0.286}};
+  let gam=45,G=48,bb=0.256,nu=0.34,Dg=30,lead=12;
+  html(`<h2>Perfect dislocation → two partials, and the stacking-fault energy</h2>
+  <p>A perfect dislocation a/2[110] (b² = a²/2) splits into two Shockleys a/6[211] + a/6[12̄1] (b² = a²/6 each, sum a²/3 < a²/2 — Frank's rule). The split always pays <em>elastically</em>; the bill is a ribbon of stacking fault between them that costs γ per unit area. Balance gives the ribbon width</p>
+  <p style="text-align:center"><code>d = G b<sub>p</sub>² / (8πγ) · (2−ν)/(1−ν)</code> &nbsp;(edge; screw ≈ 40 % narrower)</p>`);
+  const row=html('<div class="row"></div>').firstChild;
+  for(const m in mats) row.appendChild(btn(m+' γ='+mats[m].g,()=>{gam=mats[m].g;G=mats[m].G;bb=mats[m].b; gs.value=gam; $('g3V').textContent=gam; upd();}));
+  const gs=slider('g3','Stacking-fault energy γ (mJ/m²)',8,220,1,45,v=>{gam=v;upd();});
+  slider('l3','Leading partial position',2,W,0.05,12,v=>{lead=v;upd();});
+  slider('D3','Grain size D for a GB source (nm)',5,200,1,30,v=>{Dg=v;upd();});
+  const kv=html('<div class="kv"></div>').firstChild;
+  html(`<p class="q">What low γ changes</p>
+  <p><b>Wide ribbon</b>: the two partials act as separate dislocations. The leading one runs ahead under stress; the trailing one has to follow before the lattice is restored. If instead a <em>second leading partial</em> is emitted on the <em>adjacent</em> plane before the trailing one arrives, the fault becomes two layers thick — the embryo of a twin.</p>
+  <p><b>Hard cross-slip</b>: a dissociated screw must first constrict (recombine) to leave its plane; constriction costs ∝ 1/γ. So low-γ metals cannot relax stress by cross-slip and planar slip, faulting and twinning take over (Ag, Cu alloys, austenitic steels, many HEAs) while Al cross-slips and never twins.</p>
+  <p><b>Lower stress to emit a partial.</b> For a source at a grain boundary of size D (Chen et al., Science 2003; Zhu, Liao, Wu): &nbsp;<code>τ<sub>perfect</sub> ≈ 2αGb/D</code>, &nbsp;<code>τ<sub>partial</sub> ≈ 2αGb<sub>p</sub>/D + γ/b<sub>p</sub></code>. The γ/b<sub>p</sub> term is the price of dragging a fault behind the partial. Below a crossover grain size D<sub>c</sub> = 2αG(b−b<sub>p</sub>)b<sub>p</sub>/γ the partial is cheaper — this is why even nano-Al twins while coarse Al never does.</p>`);
+  const r2=html('<div class="row"></div>').firstChild;
+  let embryo=false; const eb=btn('Emit 2nd leading partial on the next plane (twin embryo)',()=>{embryo=!embryo; eb.classList.toggle('on',embryo); if(embryo) partials.push(mk(P+1,0,+1,lead-2)); else partials.splice(2); upd();}); r2.appendChild(eb);
+  function upd(){
+    const bp=bb/S3; const dnm=G*1e9*(bp*1e-9)**2/(8*Math.PI*gam*1e-3)*(2-nu)/(1-nu)*1e9;
+    let dunits=dnm/bp*BP; const clipped=dunits>lead-1; if(clipped) dunits=lead-1;
+    partials[0].s=partials[0].target=lead; partials[1].s=partials[1].target=lead-dunits; ribbon.x0=lead-dunits; ribbon.x1=lead;
+    if(partials[2]){ partials[2].target=Math.max(0.5,lead-2); }
+    const a=1; const tp=2*a*G*1000*bb/Dg, tq=2*a*G*1000*bp/Dg+gam/bp, Dc=2*a*G*1000*(bb-bp)*bp/gam;
+    kv.innerHTML=`<div>b (perfect)</div><div>${bb.toFixed(3)} nm</div><div>b<sub>p</sub> = b/√3</div><div>${bp.toFixed(3)} nm</div>
+      <div>Ribbon width d</div><div>${dnm.toFixed(2)} nm = ${(dnm/bp).toFixed(1)} b<sub>p</sub>${clipped?' (clipped to slab)':''}</div>
+      <div>τ to emit perfect (D=${Dg} nm)</div><div>${tp.toFixed(0)} MPa</div><div>τ to emit partial</div><div>${tq.toFixed(0)} MPa</div>
+      <div>Crossover D<sub>c</sub> (α=1)</div><div>${Dc.toFixed(0)} nm → ${Dg<Dc?'partials / twinning favoured':'perfect slip favoured'}</div>`;
+  }
+  upd();
+}},
+
+{ name:'4 · Build a twin', build(){
+  let p0=3, gb=12, lag=1.0; obstacle=gb; sourceGB=true; partials=[];
+  html(`<h2>Build a twin, one partial per plane</h2>
+  <p>The source is the grain boundary on the left (blue). Each click emits a twinning partial a/6[112] of the <em>same</em> sign on the <em>next</em> {111} plane up, and it glides until it is stopped by the obstacle (grey plane = next grain boundary).</p>`);
+  const r=html('<div class="row"></div>').firstChild;
+  const kv=html('<div class="kv"></div>').firstChild;
+  function emit(){ if(partials.length>=NL-p0-2) return; const i=partials.length; partials.push(mk(p0+i,0,+1,Math.max(0.5,gb-lag*i))); }
+  function retract(){ partials.pop(); }
+  r.appendChild(btn('＋ Emit next twinning partial',emit,'b p'));
+  r.appendChild(btn('− Retract last (detwin)',retract));
+  r.appendChild(btn('↺ Reset',()=>{partials=[];}));
+  slider('gb4','Obstacle (grain boundary) position = max. twin length',3,W,0.5,12,v=>{gb=v;obstacle=v; partials.forEach((q,i)=>{q.target=Math.max(0.5,gb-lag*i); if(q.s>q.target)q.s=q.target;});});
+  slider('lag4','Tip stagger between successive partials',0,3,0.1,1,v=>{lag=v; partials.forEach((q,i)=>{q.target=Math.max(0.5,gb-lag*i); if(q.s>q.target)q.s=q.target;});});
+  html(`<p class="q">What sets the thickness (width) of a twin?</p>
+  <p>Simply <b>the number of partials</b> that have glided on successive adjacent planes: n partials → n sheared layers between two coherent twin boundaries (red planes). The first partial makes an intrinsic fault (2 red planes), the second an extrinsic fault (3 red planes, looks like a 2-layer "twin"), from the third on you have a real twin: the red planes separate and everything between them is a <em>mirror image</em> of the matrix (compare the readout: ABC|BAC|AB is mirrored about the C's). Note the macroscopic <b>twinning shear</b> — every layer moves one b<sub>p</sub> further than the one below, so the top of the crystal visibly leans over.</p>
+  <p class="q">What sets the length?</p>
+  <p><b>How far the partials can glide</b> before something stops them: a grain boundary, another twin, a dislocation forest, or simply the stress dropping below γ/b<sub>p</sub>. In nanocrystals twins therefore usually cross the whole grain; in coarse grains they stop in the interior and the twin tip is a <b>wedge of partials</b> (set the stagger): each layer ends at its own partial, so the tip is an incoherent, highly stressed boundary — the lenticular shape you see in TEM.</p>
+  <p class="q">Where do the successive partials come from?</p>
+  <p>Three classical routes, all giving "same partial, next plane":
+  (1) <b>Pole mechanism</b> — one partial pinned to a dislocation with a screw component along [111] spirals around it and climbs one plane per turn;
+  (2) <b>Successive emission from a grain boundary / crack tip / surface</b> under high stress (what you are clicking) — dominant in nanocrystalline and in-situ TEM experiments;
+  (3) <b>Dislocation reactions</b> at an existing twin boundary (Chapter 5).</p>`);
+  infoHook=()=>{ const n=partials.length; const L=n?Math.min(...partials.map(q=>q.s)):0; kv.innerHTML=`<div>Twinning partials emitted</div><div>${n}</div><div>Twin thickness</div><div>${n} planes (${(n*H).toFixed(2)} d ≈ ${(n*0.208).toFixed(2)} nm for Cu)</div><div>Twin length (shortest layer)</div><div>${L.toFixed(1)} d</div><div>Type</div><div>${n===0?'perfect':n===1?'intrinsic SF':n===2?'extrinsic SF / 2-layer':'twin, 2 CTBs'}</div>`; };
+}},
+
+{ name:'5 · Growth', build(){
+  const p0=3; let L=12; sourceGB=true; obstacle=null;
+  const cnt=()=>partials.reduce((a,q)=>a+q.ls,0);   // twin thickness = net number of twinning partials
+  partials=[]; for(let i=0;i<4;i++) partials.push(mk(p0+i,L,+1));
+  let c=4;
+  html(`<h2>How an existing twin grows — or shrinks</h2>
+  <p>You start with a 4-layer twin (red CTBs at layers ${p0} and ${p0+c}) that ends inside the grain at x = ${L}. New dislocations nucleate at the grain boundary on the left; what they do depends on which plane they are on.</p>`);
+  const r=html('<div class="row"></div>').firstChild;
+  const kv=html('<div class="kv"></div>').firstChild;
+  r.appendChild(btn('Thicken: partial on the plane above the upper CTB',()=>{ c=cnt(); if(p0+c>=NL-2) return; partials.push(mk(p0+c,0,+1,L)); },'b p'));
+  r.appendChild(btn('Thin: opposite partial on the plane below it',()=>{ c=cnt(); if(c<=1) return; partials.push(mk(p0+c-1,0,-1,L)); }));
+  r.appendChild(btn('Lengthen: advance the tip partials',()=>{ L=Math.min(W,L+2.5); partials.forEach(q=>q.target=L); }));
+  r.appendChild(btn('Incoming 60° lattice dislocation hits the CTB',()=>{ if(incoming) return; incoming={x:5,y:(NL-0.5)*H,t:0}; }));
+  r.appendChild(btn('↺ Reset',()=>{ L=12; partials=[]; for(let i=0;i<4;i++) partials.push(mk(p0+i,L,+1)); incoming=null; residual=null; }));
+  html(`<p class="q">Thickening = migration of the twin boundary</p>
+  <p>A twinning partial gliding on the plane <em>adjacent</em> to a coherent twin boundary moves that boundary by one layer. The CTB itself is just a plane of HCP-like atoms; it carries no long-range strain, so it is very mobile this way (and very immobile any other way). Twins thicken by repeated nucleation of such partials — at the GB–CTB junction, at the twin tip, or from reactions below.</p>
+  <p class="q">Thinning / detwinning</p>
+  <p>Same mechanism, opposite sign of partial (blue, letter −1). Under reversed or strongly inhomogeneous stress the boundary migrates back. Watch the red CTB jump down one layer.</p>
+  <p class="q">Lengthening</p>
+  <p>The partials bounding the tip advance under the resolved shear stress on the twinning system. The twin tip concentrates stress like a crack (a wall of same-sign partials), which helps the next partial nucleate ahead of it.</p>
+  <p class="q">Lattice dislocation meets the CTB</p>
+  <p>A matrix dislocation gliding on an inclined {111} plane (schematic blue rod) cannot simply continue — the slip systems do not match across the mirror. Standard outcomes:</p>
+  <p>• <b>Screw a/2⟨110⟩ with b in the CTB</b> → cross-slips into the twin or dissociates <em>in</em> the boundary into twinning partials → boundary steps/migrates.<br>
+  • <b>60° a/2[011]</b> → <code>a/6[2̄11]</code> twinning partial that glides away along the CTB (the twin thickens or thins by one layer — what you see animated) + <code>a/3[111]</code> <b>Frank sessile</b> residual (grey ball) stuck at the boundary: the CTB has absorbed a dislocation and hardened.<br>
+  • <b>Transmission</b> with a residual stair-rod/Frank left behind, needing high stress.</p>
+  <p>This pair of behaviours — the CTB blocks slip like a grain boundary yet can migrate by partial glide — is the whole story behind "strong <em>and</em> ductile" nanotwinned Cu.</p>`);
+  infoHook=()=>{ const n=cnt(); kv.innerHTML=`<div>Twin thickness</div><div>${n} planes</div><div>Twin length</div><div>${L.toFixed(1)} d</div><div>Upper CTB at layer</div><div>${p0+n}</div>`; };
+}}
+];
+
+// ───────────────────────── tabs / chapter switching ─────────────────────────
+const tabs=$('tabs');
+chapters.forEach((c,i)=>{ const b=document.createElement('button'); b.textContent=c.name; b.onclick=()=>go(i); tabs.appendChild(b); });
+let cur=-1;
+function go(i){ cur=i; [...tabs.children].forEach((b,j)=>b.classList.toggle('on',j===i)); resetState(); chapters[i].build(); $('body').scrollTop=0; }
+
+// ───────────────────────── readout ─────────────────────────
+function readout(){
+  $('probeV').textContent=probeX.toFixed(1);
+  const st=$('stack'); let s='', seq='';
+  for(let k=0;k<NL;k++){ const L='ABC'[letterAt(k,probeX)]; const e=envAt(k,probeX); s+=`<div class="chip ${e==='hcp'?'h':'f'}" title="layer ${k}">${L}</div>`; seq+=L; }
+  st.innerHTML=s; $('seq').textContent=seq;
+  if(infoHook) infoHook();
+}
+
+// ───────────────────────── animation ─────────────────────────
+let last=performance.now(), frame=0;
+function loop(now){
+  const dt=Math.min(0.05,(now-last)/1000); last=now;
+  for(const q of partials){ if(q.s<q.target) q.s=Math.min(q.target,q.s+7*dt); else if(q.s>q.target) q.s=Math.max(q.target,q.s-7*dt); }
+  if(incoming){ incoming.t+=dt/1.8; const yEnd=(partials.length?Math.max(...partials.map(q=>q.p))+1.5:5)*H; incoming.x=5*(1-incoming.t); incoming.y=(NL-0.5)*H+(yEnd-(NL-0.5)*H)*incoming.t;
+    if(incoming.t>=1){ const pTop=Math.max(...partials.map(q=>q.p))+1; if(pTop<NL-2) partials.push(mk(pTop,0,+1,Math.max(...partials.map(q=>q.target)))); residual={x:0.25,y:(pTop+0.5)*H}; incoming=null; } }
+  updateAtoms(); buildDyn(); if((frame++&3)===0) readout();
+  renderer.render(scene,camera); requestAnimationFrame(loop);
+}
+root.querySelectorAll('[data-act]').forEach(b=>b.addEventListener('click',()=>{ const a=b.dataset.act; if(a==='color') toggleColor(); else if(a==='slice') toggleSlice(); else preset(a); }));
+legend(); resize(); updateCam(); go(0); requestAnimationFrame(loop);
+})();
+</script>
+{% endraw %}
