@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kikuchi tilt navigator</title>
+<script>if(window.self!==window.top)document.documentElement.classList.add("embed")</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1110);--ink:light-dark(#111614,#e8ece9);--mut:light-dark(#56615c,#9aa7a1);--line:light-dark(#dde2df,#27312d);--pan:light-dark(#f2f4f3,#151b19);--acc:light-dark(#1240e0,#8aa5ff);--ok:light-dark(#0b7a43,#5fd49a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+header,main,footer,.notes{padding-inline:max(4vw,16px);max-width:1280px;margin:0 auto}
+header{padding-block:28px 12px}
+h1{font:600 clamp(30px,4.5vw,46px)/1.05 "Space Grotesk",system-ui,sans-serif;margin:0 0 8px}
+h2{font:600 20px/1.2 "Space Grotesk",system-ui,sans-serif;margin:0 0 8px}
+header p{margin:0;max-width:68ch;color:var(--mut)}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;padding-block:16px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+.scr{background:#0a0f0d;border-radius:14px;position:relative;overflow:hidden}
+canvas{display:block;width:100%;aspect-ratio:1;touch-action:none}
+#map{cursor:crosshair}
+.cap{position:absolute;left:10px;top:8px;color:#e6ece8;font-size:13px;pointer-events:none;background:rgba(10,15,13,.85);padding:2px 8px;border-radius:6px}
+.cap2{position:absolute;right:10px;bottom:8px;color:#cfd8d3;background:rgba(10,15,13,.85);padding:2px 8px;border-radius:6px;font-size:13px;pointer-events:none;text-align:right;max-width:70%}
+.ctl{background:var(--pan);border-radius:14px;padding:18px;display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));grid-column:1/-1}
+.row{display:grid;gap:4px;align-content:start}
+.row label{font-size:14px;font-weight:500;display:flex;justify-content:space-between;gap:8px}
+.row output{color:var(--acc);font-variant-numeric:tabular-nums}
+select,button{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px}
+button{cursor:pointer;font-weight:500}
+button.p{background:var(--acc);color:#fff;border-color:var(--acc)}
+input[type=range]{width:100%;accent-color:var(--acc);height:28px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.row label.chk,.chk{display:flex;justify-content:flex-start;gap:10px;align-items:center;font-size:15px;min-height:32px}
+.chk input{width:20px;height:20px;accent-color:var(--acc)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.game{border-left:4px solid var(--acc);padding-left:14px}
+.game b{font:600 26px/1.1 "Space Grotesk",sans-serif;display:block}
+#msg{font-size:15px;color:var(--mut)}#msg.ok{color:var(--ok);font-weight:600}
+.read{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;font-size:14px;margin:0}
+.read dt{color:var(--mut)}.read dd{margin:0;font-variant-numeric:tabular-nums}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;padding-block:8px 36px}
+.notes p{margin:0;color:var(--mut);font-size:15px}
+footer{padding-block:0 32px;color:var(--mut);font-size:13px}
+:root.embed{color-scheme:light}.embed header{display:none}.embed main{padding-top:0}
+</style>
+</head>
+<body>
+<header>
+<h1>Kikuchi tilt navigator</h1>
+<p>Kikuchi lines are fixed to the crystal, so they act as a road map for tilting. Drive the double-tilt holder with the sliders, the arrow keys or a click on the map, and find the target zone axis by following the bands.</p>
+</header>
+<main>
+<div class="scr"><canvas id="det" aria-label="Simulated viewing screen with Kikuchi lines"></canvas><div class="cap">Viewing screen</div><div class="cap2" id="detcap"></div></div>
+<div class="scr"><canvas id="map" tabindex="0" aria-label="Kikuchi map, click to tilt there, arrow keys to nudge"></canvas><div class="cap">Kikuchi map: click to drive, arrow keys nudge</div><div class="cap2">+ beam · ◯ screen area · ◆ target</div></div>
+<div class="ctl">
+ <div class="row game">
+  <span>Find zone axis</span><b id="tgt">–</b>
+  <span id="msg"></span>
+  <div class="btns"><button id="new" class="p">New target</button><button id="home">Back to centre</button></div>
+  <label class="chk"><input type="checkbox" id="hint">Show the tilts needed</label>
+ </div>
+ <div class="row">
+  <label for="al">α tilt <output id="alo"></output></label><input type="range" id="al" min="-30" max="30" step="0.05" value="2.4">
+  <label for="be">β tilt <output id="beo"></output></label><input type="range" id="be" min="-30" max="30" step="0.05" value="-1.6">
+  <label for="fov">Screen half-angle <output id="fovo"></output></label><input type="range" id="fov" min="2" max="10" step="0.1" value="5">
+ </div>
+ <div class="row">
+  <label for="mat">Crystal</label><select id="mat"><option value="Al">Al (fcc)</option><option value="Cu">Cu (fcc)</option><option value="Si">Si (diamond)</option><option value="Fe">α-Fe (bcc)</option></select>
+  <label for="cz">Holder centred on</label><select id="cz"><option value="0,0,1">[001]</option><option value="0,1,1">[011]</option><option value="1,1,1">[111]</option></select>
+  <label for="kv">Voltage (kV)</label><select id="kv"><option>120</option><option selected>200</option><option>300</option></select>
+ </div>
+ <dl class="read" id="read"></dl>
+</div>
+</main>
+<section class="notes">
+<div><h2>Where they come from</h2><p>Electrons scattered diffusely (mainly inelastically, by phonons and plasmons) travel in all directions. Those that meet a lattice plane at the Bragg angle are diffracted again, giving cones of excess and deficient intensity that cut the screen as nearly straight lines.</p></div>
+<div><h2>Line pairs</h2><p>Each plane family gives two lines, at ±θ<sub>B</sub> from the plane, so a pair is 2θ<sub>B</sub> wide. That is |g|λ in radians, so higher-order planes give wider bands and shorter wavelengths give narrower ones.</p></div>
+<div><h2>Bright and dark</h2><p>Away from a zone axis the line farther from the direct beam is bright (excess) and the nearer one dark (deficient). When the excess line runs through spot g, that reflection is exactly at the Bragg condition, s = 0.</p></div>
+<div><h2>Zone axes</h2><p>Bands cross at zone axes, where the pattern becomes symmetric. On the map the bands are straight because a gnomonic projection keeps planes straight. Follow a band and you stay in a systematic row as you go.</p></div>
+</section>
+<footer>Geometric model: line positions and widths are exact for the chosen lattice; contrast is schematic. β rotates with α, as on a double-tilt holder. Self-contained HTML, no dependencies.</footer>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const MAT={Al:{a:4.05,t:'fcc'},Cu:{a:3.615,t:'fcc'},Si:{a:5.431,t:'dia'},Fe:{a:2.866,t:'bcc'}};
+const md=(x,n)=>((x%n)+n)%n;
+function weight(h,k,l,t){
+ if(t==='fcc')return md(h,2)===md(k,2)&&md(k,2)===md(l,2)?1:0;
+ if(t==='bcc')return md(h+k+l,2)===0?1:0;
+ if(t==='dia'){if(!(md(h,2)===md(k,2)&&md(k,2)===md(l,2)))return 0;if(md(h,2)===1)return .5;return md(h+k+l,4)===0?1:0}
+ return 1;
+}
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const nrm=a=>{const n=Math.hypot(...a);return a.map(x=>x/n)};
+const mul=(A,B)=>A.map(r=>[0,1,2].map(j=>r[0]*B[0][j]+r[1]*B[1][j]+r[2]*B[2][j]));
+const mv=(M,v)=>M.map(r=>dot(r,v));
+const tr=M=>[0,1,2].map(i=>M.map(r=>r[i]));
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+function R0of(z){const e3=nrm(z);const ref=Math.abs(e3[2])>.99?[0,1,0]:[0,0,1];const e1=nrm(cross(ref,e3));return[e1,cross(e3,e1),e3]}
+function Rt(a,b){const ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(-b),sb=Math.sin(-b);return mul([[1,0,0],[0,ca,-sa],[0,sa,ca]],[[cb,0,sb],[0,1,0],[-sb,0,cb]])}
+function lam(kv){const V=kv*1e3;return 12.2643/Math.sqrt(V*(1+0.97848e-6*V))}
+const D=Math.PI/180,LIM=30,RANGE=Math.tan(37*D);
+let refl=[],zones=[],key='',target=null,won=false;
+function build(){
+ const m=$('mat').value,cz=$('cz').value,k=m+cz;if(k===key)return;key=k;
+ const {a,t}=MAT[m],R0=R0of(cz.split(',').map(Number));refl=[];zones=[];
+ for(let h=-4;h<=4;h++)for(let kk=-4;kk<=4;kk++)for(let l=-4;l<=4;l++){
+  const q=h*h+kk*kk+l*l;if(!q||q>20)continue;const w=weight(h,kk,l,t);if(!w)continue;
+  const g=Math.sqrt(q)/a,c=[h/a,kk/a,l/a];
+  refl.push({h,k:kk,l,q,g,c,n:mv(R0,c).map(x=>x/g),w:w*Math.exp(-.3*g*g)});
+ }
+ for(let u=-6;u<=6;u++)for(let v=-6;v<=6;v++)for(let w=-6;w<=6;w++){
+  const q=u*u+v*v+w*w;if(!q||q>38||gcd(gcd(u,v),w)!==1)continue;
+  const d=nrm(mv(R0,[u,v,w]));if(d[2]<=.05){continue}
+  const X=d[0]/d[2],Y=d[1]/d[2];if(Math.abs(X)>RANGE||Math.abs(Y)>RANGE)continue;
+  const al=Math.asin(d[1])/D,be=Math.atan2(d[0],d[2])/D;
+  zones.push({u,v,w,q,X,Y,al,be,reach:Math.abs(al)<=LIM-2&&Math.abs(be)<=LIM-2});
+ }
+ newTarget(true);
+}
+function zname(z){return '['+[z.u,z.v,z.w].map(x=>x<0?'<span style="text-decoration:overline">'+(-x)+'</span>':x).join('')+']'}
+function ztext(z){return '['+[z.u,z.v,z.w].map(x=>x<0?'-'+(-x):x).join(' ')+']'}
+function newTarget(quiet){
+ const al=+$('al').value,be=+$('be').value;
+ const pool=zones.filter(z=>z.reach&&z.q<=27&&Math.hypot(z.al-al,z.be-be)>6);
+ target=pool[Math.floor(Math.random()*pool.length)]||null;won=false;
+ if(!quiet)req();
+}
+const det=$('det'),map=$('map'),dx=det.getContext('2d'),mx=map.getContext('2d');
+function fit(c){const r=c.getBoundingClientRect(),d=devicePixelRatio||1;c.width=Math.round(r.width*d);c.height=Math.round(r.height*d);return d}
+function draw(){
+ build();
+ const {a}=MAT[$('mat').value],al=+$('al').value,be=+$('be').value,fov=+$('fov').value,L=lam(+$('kv').value),K=1/L;
+ const R=Rt(al*D,be*D),RT=tr(R);
+ // ---------- detector ----------
+ const d=fit(det),W=det.width,cx=W/2,rad=W*.47,Rq=K*Math.tan(fov*D),sc=rad/Rq;
+ dx.fillStyle='#0a0f0d';dx.fillRect(0,0,W,W);
+ dx.save();dx.beginPath();dx.arc(cx,cx,rad,0,7);dx.clip();
+ const bg=dx.createRadialGradient(cx,cx,0,cx,cx,rad);bg.addColorStop(0,'#6f7d4a');bg.addColorStop(.55,'#3c4630');bg.addColorStop(1,'#1d231a');dx.fillStyle=bg;dx.fillRect(0,0,W,W);
+ const lines=[];
+ for(const r of refl){
+  const n=mv(R,r.n),nt=Math.hypot(n[0],n[1]);if(nt<1e-6)continue;
+  const o1=(r.g/2-K*n[2])/nt,o2=(-r.g/2-K*n[2])/nt;
+  if(Math.min(Math.abs(o1),Math.abs(o2))>Rq*1.6)continue;
+  const m=[n[0]/nt,n[1]/nt],diff=Math.abs(o1)-Math.abs(o2),amp=Math.min(1,Math.abs(diff)/r.g);
+  lines.push({r,m,o1,o2,amp,ex:diff>0?o1:o2,de:diff>0?o2:o1});
+ }
+ const seg=(m,o,col,w)=>{const p=[m[0]*o*sc,-m[1]*o*sc],t=[-m[1],-m[0]],Lx=W;dx.strokeStyle=col;dx.lineWidth=w;dx.beginPath();dx.moveTo(cx+p[0]-t[0]*Lx,cx+p[1]-t[1]*Lx);dx.lineTo(cx+p[0]+t[0]*Lx,cx+p[1]+t[1]*Lx);dx.stroke()};
+ for(const l of lines){ // band fill
+  const p1=[l.m[0]*l.o1*sc,-l.m[1]*l.o1*sc],p2=[l.m[0]*l.o2*sc,-l.m[1]*l.o2*sc],t=[-l.m[1],-l.m[0]],Lx=W;
+  dx.fillStyle=`rgba(230,245,170,${.05*l.r.w/Math.max(.3,l.r.w)*(1-l.amp*.6)})`;dx.beginPath();
+  dx.moveTo(cx+p1[0]-t[0]*Lx,cx+p1[1]-t[1]*Lx);dx.lineTo(cx+p1[0]+t[0]*Lx,cx+p1[1]+t[1]*Lx);dx.lineTo(cx+p2[0]+t[0]*Lx,cx+p2[1]+t[1]*Lx);dx.lineTo(cx+p2[0]-t[0]*Lx,cx+p2[1]-t[1]*Lx);dx.fill();
+ }
+ for(const l of lines){
+  const base=.25+.75*Math.min(1,l.r.w*1.6);
+  seg(l.m,l.ex,`rgba(245,255,200,${base*(.35+.65*l.amp)})`,(1.2+.8*l.amp)*d);
+  seg(l.m,l.de,`rgba(0,0,0,${base*(.15+.55*l.amp)})`,(1.2+.8*l.amp)*d);
+ }
+ // spots (kinematical, t = 80 nm)
+ const M=mul(R,R0of($('cz').value.split(',').map(Number)));
+ for(let h=-6;h<=6;h++)for(let k=-6;k<=6;k++)for(let l=-6;l<=6;l++){
+  if(!h&&!k&&!l)continue;const w=weight(h,k,l,MAT[$('mat').value].t);if(!w)continue;
+  const c=[h/a,k/a,l/a],G=mv(M,c),g=Math.hypot(...c);if(Math.hypot(G[0],G[1])>Rq*1.05)continue;
+  const s=-(2*K*G[2]+g*g)/(2*K),x=Math.PI*800*s,I=w*Math.exp(-.3*g*g)*(Math.abs(x)<1e-6?1:(Math.sin(x)/x)**2);
+  if(I<5e-4)continue;const b=Math.max(0,Math.min(1,1+Math.log10(I)/3.3));dx.fillStyle=`rgba(255,252,225,${.25+.75*b})`;dx.beginPath();dx.arc(cx+G[0]*sc,cx-G[1]*sc,(1.5+5*b)*d,0,7);dx.fill();
+ }
+ dx.fillStyle='#fffbe6';dx.beginPath();dx.arc(cx,cx,8*d,0,7);dx.fill();
+ dx.restore();
+ dx.strokeStyle='#33403a';dx.lineWidth=2*d;dx.beginPath();dx.arc(cx,cx,rad,0,7);dx.stroke();
+ $('detcap').textContent=`Narrowest band 2θB ≈ ${(refl.reduce((m,r)=>Math.min(m,r.g),9)*L*1000).toFixed(1)} mrad`;
+ // ---------- map ----------
+ const d2=fit(map),W2=map.width,c2=W2/2,s2=(W2*.49)/RANGE;
+ const P=(X,Y)=>[c2+X*s2,c2-Y*s2];
+ mx.fillStyle='#0a0f0d';mx.fillRect(0,0,W2,W2);
+ // reachable area outline (|α|,|β| ≤ 30°)
+ mx.strokeStyle='rgba(138,165,255,.45)';mx.setLineDash([5*d2,5*d2]);mx.lineWidth=1.2*d2;mx.beginPath();
+ const edge=[];for(let i=0;i<=40;i++)edge.push([-LIM+2*LIM*i/40,-LIM]);for(let i=0;i<=40;i++)edge.push([LIM,-LIM+2*LIM*i/40]);for(let i=0;i<=40;i++)edge.push([LIM-2*LIM*i/40,LIM]);for(let i=0;i<=40;i++)edge.push([-LIM,LIM-2*LIM*i/40]);
+ edge.forEach(([A,B],i)=>{const [x,y]=P(Math.tan(B*D),Math.tan(A*D)/Math.cos(B*D));i?mx.lineTo(x,y):mx.moveTo(x,y)});mx.closePath();mx.stroke();mx.setLineDash([]);
+ for(const r of refl){
+  if(r.q>12)continue;const n=r.n,nt=Math.hypot(n[0],n[1]);if(nt<1e-6)continue;
+  const m=[n[0]/nt,n[1]/nt],p0=[-n[2]*m[0]/nt,-n[2]*m[1]/nt];if(Math.hypot(...p0)>RANGE*1.5)continue;
+  const t=[-m[1],m[0]],sB=r.g*L/2,pts=[];
+  for(let i=0;i<=40;i++){const u=-RANGE*1.6+3.2*RANGE*i/40,X=p0[0]+t[0]*u,Y=p0[1]+t[1]*u,rho=Math.sqrt(1+X*X+Y*Y),dl=sB*rho/nt;pts.push([X,Y,dl])}
+  const al2=.18+.5*Math.min(1,r.w*1.5);
+  mx.fillStyle=`rgba(220,244,110,${al2*.35})`;mx.beginPath();
+  pts.forEach(([X,Y,dl],i)=>{const [x,y]=P(X+m[0]*dl,Y+m[1]*dl);i?mx.lineTo(x,y):mx.moveTo(x,y)});
+  pts.slice().reverse().forEach(([X,Y,dl])=>{const [x,y]=P(X-m[0]*dl,Y-m[1]*dl);mx.lineTo(x,y)});mx.fill();
+  mx.strokeStyle=`rgba(220,244,110,${al2})`;mx.lineWidth=1*d2;
+  for(const sg of[1,-1]){mx.beginPath();pts.forEach(([X,Y,dl],i)=>{const [x,y]=P(X+sg*m[0]*dl,Y+sg*m[1]*dl);i?mx.lineTo(x,y):mx.moveTo(x,y)});mx.stroke()}
+ }
+ mx.font=`${12*d2}px Inter,sans-serif`;mx.textAlign='center';
+ for(const z of zones){
+  const [x,y]=P(z.X,z.Y),big=z.q<=27;
+  mx.fillStyle=big?'#ffffff':'rgba(255,255,255,.5)';mx.beginPath();mx.arc(x,y,(big?3.2:2)*d2,0,7);mx.fill();
+  if(z.q<=11){mx.fillStyle='rgba(255,255,255,.85)';mx.fillText(ztext(z),x,y-7*d2)}
+ }
+ if(target){const [x,y]=P(target.X,target.Y);mx.fillStyle='#ff4f8b';mx.beginPath();mx.moveTo(x,y-10*d2);mx.lineTo(x+10*d2,y);mx.lineTo(x,y+10*d2);mx.lineTo(x-10*d2,y);mx.closePath();mx.fill();mx.fillStyle='#fff';mx.fillText(ztext(target),x,y+24*d2)}
+ const bd=[Math.cos(al*D)*Math.sin(be*D),Math.sin(al*D),Math.cos(al*D)*Math.cos(be*D)],[bx,by]=P(bd[0]/bd[2],bd[1]/bd[2]);
+ mx.strokeStyle='#8aa5ff';mx.lineWidth=2*d2;mx.beginPath();mx.arc(bx,by,Math.tan(fov*D)*s2,0,7);mx.stroke();
+ mx.strokeStyle='#ffffff';mx.beginPath();mx.moveTo(bx-12*d2,by);mx.lineTo(bx+12*d2,by);mx.moveTo(bx,by-12*d2);mx.lineTo(bx,by+12*d2);mx.stroke();
+ map._P={c2,s2};
+ // ---------- readouts ----------
+ const bc=mv(RT,[0,0,1]),bcr=mv(tr(R0of($('cz').value.split(',').map(Number))),bc);
+ let near=null,na=1e9;for(const z of zones){const zd=nrm([z.u,z.v,z.w]),ang=Math.acos(Math.min(1,Math.abs(dot(zd,nrm(bcr)))))/D;if(ang<na){na=ang;near=z}}
+ const mxv=Math.max(...bcr.map(Math.abs));
+ let dist=null;if(target){const td=nrm([target.u,target.v,target.w]);dist=Math.acos(Math.min(1,dot(td,nrm(bcr))))/D}
+ const rows=[['Beam along',`[${bcr.map(v=>(v/mxv).toFixed(3)).join(' ')}]`],['Nearest zone',near?`${zname(near)}, ${na.toFixed(2)}° away`:'–'],['Wavelength',(L*100).toFixed(3)+' pm']];
+ if(target)rows.push(['To target',dist.toFixed(2)+'°']);
+ if(target&&$('hint').checked)rows.push(['Tilts needed',`Δα ${(target.al-al>=0?'+':'')}${(target.al-al).toFixed(2)}°, Δβ ${(target.be-be>=0?'+':'')}${(target.be-be).toFixed(2)}°`]);
+ $('read').innerHTML=rows.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');
+ $('tgt').innerHTML=target?zname(target):'none in reach';
+ const msg=$('msg');
+ if(target&&dist<.25){if(!won){won=true}msg.textContent=`On zone. ${zname(target).replace(/<[^>]+>/g,'')} found at α ${al.toFixed(2)}°, β ${be.toFixed(2)}°.`;msg.className='ok'}
+ else{msg.textContent=target?'Follow a band that passes through the target and tilt along it.':'';msg.className=''}
+ $('alo').textContent=al.toFixed(2)+'°';$('beo').textContent=be.toFixed(2)+'°';$('fovo').textContent=fov.toFixed(1)+'°';
+}
+let raf=0;const req=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw()})};
+document.querySelectorAll('input,select').forEach(e=>e.addEventListener('input',req));
+$('new').addEventListener('click',()=>newTarget());
+$('home').addEventListener('click',()=>{$('al').value=0;$('be').value=0;req()});
+function setFromMap(e){
+ const r=map.getBoundingClientRect(),k=map.width/r.width,{c2,s2}=map._P,X=((e.clientX-r.left)*k-c2)/s2,Y=(c2-(e.clientY-r.top)*k)/s2;
+ const d=nrm([X,Y,1]);let al=Math.asin(d[1])/D,be=Math.atan2(d[0],d[2])/D;
+ al=Math.max(-LIM,Math.min(LIM,al));be=Math.max(-LIM,Math.min(LIM,be));
+ $('al').value=al.toFixed(2);$('be').value=be.toFixed(2);req();
+}
+let drag=false;
+map.addEventListener('pointerdown',e=>{drag=true;map.setPointerCapture(e.pointerId);setFromMap(e)});
+map.addEventListener('pointermove',e=>{if(drag)setFromMap(e)});
+map.addEventListener('pointerup',()=>drag=false);
+map.addEventListener('keydown',e=>{
+ const st=e.shiftKey?1:.1,mp={ArrowUp:['al',st],ArrowDown:['al',-st],ArrowRight:['be',st],ArrowLeft:['be',-st]}[e.key];
+ if(!mp)return;e.preventDefault();const el=$(mp[0]);el.value=Math.max(-LIM,Math.min(LIM,+el.value+mp[1])).toFixed(2);req();
+});
+$('mat').addEventListener('input',()=>{key=''});$('cz').addEventListener('input',()=>{key=''});
+const ro=new ResizeObserver(req);ro.observe(det);ro.observe(map);
+req();
+}
+</script>
+</body>
+</html>
