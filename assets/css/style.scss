@@ -20,6 +20,34 @@ $max-width: 1040px;
 
 @import "{{ site.theme }}";
 
+// Colours that differ between light and dark mode. The light values are the
+// palette above; the dark ones are in _sass/dark.scss. Header, banner and footer
+// are navy in both modes and keep using $navy, $navy-deep and $mint directly.
+// Set after importing minima, whose colour functions need real colours.
+:root {
+    --site-accent: #{$navy};
+    --site-link-hover: #{$link-hover};
+    --site-callout: #{$mint-wash};
+    --site-ink: #{$ink};
+    --site-text: #{$text-color};
+    --site-muted-text: #{$muted};
+    --site-line: #{$line};
+    --site-tint: #{$tint};
+    --site-surface: #{$background-color};
+    --site-background: #{$background-color};
+}
+
+$accent: var(--site-accent);
+$link-hover: var(--site-link-hover);
+$mint-wash: var(--site-callout);
+$ink: var(--site-ink);
+$text-color: var(--site-text);
+$muted: var(--site-muted-text);
+$line: var(--site-line);
+$tint: var(--site-tint);
+$surface: var(--site-surface);
+$background-color: var(--site-background);
+
 // Global styles
 body {
     font-family: $base-font-family;
@@ -61,7 +89,7 @@ h4 {
 
 a,
 a:visited {
-    color: $navy;
+    color: $accent;
     text-underline-offset: 2px;
     transition: color 0.15s ease;
 }
@@ -184,6 +212,53 @@ a:hover {
     }
 }
 
+// Dark mode button. Scoped under .site-header so that it outranks the bare
+// `button` rules in the calculator pages.
+.site-header .theme-toggle {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin: 0 0 0 0.25rem;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: rgba(255,255,255,0.82);
+    cursor: pointer;
+    transition: color 0.15s ease, background-color 0.15s ease;
+
+    &:hover {
+        background: rgba(255,255,255,0.08);
+        color: #fff;
+    }
+
+    &:focus-visible {
+        outline: 2px solid $mint;
+        outline-offset: -2px;
+    }
+
+    .icon-sun {
+        display: none;
+    }
+}
+
+:root[data-theme="dark"] .theme-toggle {
+    .icon-sun {
+        display: block;
+    }
+
+    .icon-moon {
+        display: none;
+    }
+}
+
+.site-header .site-nav {
+    margin-left: auto;
+}
+
 // Dropdowns: open on hover or keyboard focus on desktop
 .dropdown {
     position: relative;
@@ -203,7 +278,7 @@ a:hover {
     top: 100%;
     left: 0;
     min-width: 230px;
-    background: white;
+    background: $surface;
     box-shadow: 0 8px 24px rgba(8,47,71,0.18);
     border-radius: 6px;
     padding: 0.35rem;
@@ -223,7 +298,7 @@ a:hover {
 
     a:hover {
         background: $tint;
-        color: $navy;
+        color: $accent;
     }
 }
 
@@ -247,6 +322,17 @@ a:hover {
 
         .site-title {
             font-size: 1.2rem;
+        }
+
+        // Next to the hamburger, which stays in the corner
+        .theme-toggle {
+            order: 1;
+            margin-left: auto;
+        }
+
+        .site-nav {
+            order: 2;
+            margin-left: 0;
         }
     }
 
@@ -500,7 +586,7 @@ a:hover {
         bottom: -1px;
         width: 48px;
         height: 2px;
-        background: $navy;
+        background: $accent;
     }
 }
 
@@ -568,7 +654,7 @@ a:hover {
     margin: 2rem 0 2.75rem;
     padding: 1.35rem 1.6rem;
     background: $mint-wash;
-    border-left: 3px solid $navy;
+    border-left: 3px solid $accent;
     border-radius: 0 6px 6px 0;
 
     p {
@@ -599,7 +685,7 @@ a:hover {
     font-weight: 600;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: $navy;
+    color: $accent;
 }
 
 .facts {
@@ -611,7 +697,7 @@ a:hover {
 
     dt {
         font-weight: 600;
-        color: $navy;
+        color: $accent;
         font-variant-numeric: tabular-nums;
     }
 
@@ -658,7 +744,7 @@ a:hover {
 .focus-item__num {
     font-family: $serif;
     font-size: 0.95rem;
-    color: $navy;
+    color: $accent;
     opacity: 0.6;
 }
 
@@ -719,7 +805,7 @@ a:hover {
 }
 
 .profile-link {
-    color: $navy;
+    color: $accent;
     text-decoration: none;
     transition: color 0.15s;
 
@@ -748,7 +834,7 @@ a:hover {
     flex: 0 0 140px;
     padding-right: 20px;
     font-weight: 600;
-    color: $navy;
+    color: $accent;
     font-variant-numeric: tabular-nums;
 }
 
@@ -767,8 +853,8 @@ a:hover {
         height: 12px;
         box-sizing: border-box;
         border-radius: 50%;
-        border: 2px solid $navy;
-        background: #fff;
+        border: 2px solid $accent;
+        background: $background-color;
     }
 
     h3 {
@@ -795,7 +881,7 @@ a:hover {
 }
 
 .education-item:first-child .education-content::before {
-    background: $navy;
+    background: $accent;
 }
 
 // Footer
@@ -898,3 +984,5 @@ a:hover {
         padding: 0 16px;
     }
 }
+
+@import "dark";

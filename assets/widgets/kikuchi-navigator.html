@@ -4,7 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kikuchi tilt navigator</title>
-<script>if(window.self!==window.top)document.documentElement.classList.add("embed")</script>
+<script>
+if(window.self!==window.top){
+  // Inside the site page, follow the site's dark mode button
+  const r=document.documentElement,sync=()=>{try{r.dataset.theme=localStorage.getItem("theme")==="dark"?"dark":"light"}catch(e){r.dataset.theme="light"}};
+  r.classList.add("embed");sync();addEventListener("storage",sync);
+}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -45,7 +51,8 @@ input[type=range]{width:100%;accent-color:var(--acc);height:28px}
 .notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;padding-block:8px 36px}
 .notes p{margin:0;color:var(--mut);font-size:15px}
 footer{padding-block:0 32px;color:var(--mut);font-size:13px}
-:root.embed{color-scheme:light}.embed header{display:none}.embed main{padding-top:0}
+:root.embed[data-theme=dark]{--bg:#101820;--pan:#17212b;--line:#2c3a46}:root.embed[data-theme=dark] button.p{color:#101820}
+.embed header{display:none}.embed main{padding-top:0}
 </style>
 </head>
 <body>
