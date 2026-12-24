@@ -13,7 +13,7 @@ COURSE="https://github.com/vivekdevulapalli07/tem-teaching"
   echo '     by scripts/sync-aberration-explorer.sh; edit the course version and rerun the script instead of editing this copy. -->'
   echo '{% raw %}'
   # Keep only the <body> content; scope colour tokens to the widget; drop dark-mode overrides
-  # (the site is light-only), the page-level html/body rule and the duplicate <h1>.
+  # (the site's dark colours for it are in _sass/dark.scss), the page-level html/body rule and the duplicate <h1>.
   awk '
     /<body>/ {on=1; next}
     /<\/body>/ {on=0}

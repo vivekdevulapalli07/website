@@ -49,6 +49,7 @@ Key configuration is in `_config.yml`:
 
 ## 🎨 Customization
 - Main stylesheet: `assets/css/style.scss`
+- Dark mode colours, including those for the tools: `_sass/dark.scss`
 - Custom header with dropdown navigation: `_includes/header.html`
 - Interactive tools use custom JavaScript in `assets/js/`
 

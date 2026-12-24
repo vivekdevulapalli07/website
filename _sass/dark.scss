@@ -1,0 +1,270 @@
+// Dark mode, switched on by data-theme="dark" on <html> (see theme-toggle.js).
+// The first block sets the site palette. The rest covers colours written directly
+// in minima and in the <style> blocks of individual pages and tools.
+// Screen only, so that pages print in the light colours.
+@media screen {
+    :root[data-theme="dark"] {
+        color-scheme: dark;
+
+        --site-accent: #86c5ec;
+        --site-link-hover: #b5dcf5;
+        --site-callout: #16302c;
+        --site-ink: #f0f4f7;
+        --site-text: #cfd8df;
+        --site-muted-text: #9dabb7;
+        --site-line: #2c3a46;
+        --site-tint: #1a2530;
+        --site-surface: #17212b;
+        --site-background: #101820;
+
+        // Minima
+        blockquote {
+            color: var(--site-muted-text);
+            border-left-color: var(--site-line);
+        }
+
+        pre,
+        code {
+            background-color: var(--site-tint);
+            border-color: var(--site-line);
+        }
+
+        table {
+            color: var(--site-text);
+            border-color: var(--site-line);
+
+            th,
+            td {
+                border-color: var(--site-line);
+            }
+
+            th,
+            tr:nth-child(even) {
+                background-color: var(--site-tint);
+            }
+        }
+
+        // Figures with transparent backgrounds have dark labels
+        .carousel img,
+        .proposal-overview-image {
+            background: #fff;
+        }
+
+        // Home: research carousel
+        .carousel {
+            background: var(--site-tint);
+        }
+
+        .caption {
+            color: var(--site-muted-text);
+        }
+
+        .carousel-indicators button {
+            background: #4a5a68;
+
+            &:hover {
+                background: var(--site-muted-text);
+            }
+
+            &.active {
+                background: var(--site-accent);
+            }
+        }
+
+        // Fellowship page
+        .method-item {
+            background: var(--site-tint);
+            border-left-color: var(--site-accent);
+        }
+
+        .method-item h4,
+        .faq-section summary,
+        .faq-answer strong {
+            color: var(--site-ink);
+        }
+
+        .method-item p,
+        .faq-answer,
+        .image-caption {
+            color: var(--site-muted-text);
+        }
+
+        .faq-section details {
+            background: var(--site-surface);
+            border-color: var(--site-line);
+        }
+
+        .faq-section summary:hover {
+            color: var(--site-accent);
+        }
+
+        .faq-answer {
+            border-top-color: var(--site-line);
+        }
+
+        // Calculators: d-spacing, angle, Schmid factor, grain misorientation
+        .calculator {
+            background: var(--site-surface);
+            box-shadow: 0 2px 15px rgba(0,0,0,0.4);
+
+            input[type="number"],
+            select {
+                background: var(--site-background);
+                color: var(--site-ink);
+                border: 1px solid #45545f;
+            }
+
+            input[type="number"]:disabled {
+                background: var(--site-tint);
+                color: var(--site-muted-text);
+            }
+
+            button {
+                background: #1d6fa3;
+
+                &:hover {
+                    background: #185d89;
+                }
+            }
+
+            #resetViewBtn {
+                background: #56636e;
+
+                &:hover {
+                    background: #48545e;
+                }
+            }
+
+            .plane-group,
+            .grain-group,
+            .info-section,
+            .visualization-section {
+                background: var(--site-tint);
+                border-color: var(--site-line);
+            }
+
+            .plane-group h3,
+            .grain-group h3,
+            .info-section h3,
+            .table-title {
+                color: var(--site-ink);
+            }
+
+            .index-group label,
+            .euler-input label,
+            .description,
+            .info-text,
+            .info-section ul,
+            .info-section ol {
+                color: var(--site-muted-text);
+            }
+
+            .table-container,
+            .element-info {
+                background: var(--site-surface);
+                border-color: var(--site-line);
+            }
+
+            .result,
+            .results,
+            .highlighted-result {
+                background: #17303f;
+                border-left-color: var(--site-accent);
+            }
+
+            // The Schmid factor results wrap a whole table, on the plain card
+            #results {
+                background: none;
+            }
+
+            .result span,
+            .results h3 {
+                color: var(--site-accent);
+            }
+
+            tr:hover {
+                background-color: #22303c;
+            }
+
+            .ratio-table td.highlight {
+                background: #1c3d52;
+            }
+
+            tr.highest-row {
+                background-color: #1c3d52 !important;
+            }
+
+            .category-row {
+                background-color: var(--site-tint) !important;
+            }
+
+            .category-header {
+                background-color: #26343f;
+            }
+
+            .system-info,
+            .info-note,
+            .disclaimer {
+                background: #372e14;
+                border-color: #8a6d1b;
+                color: #ecdcae;
+            }
+        }
+
+        // Aberration explorer
+        .ab-root {
+            --surface-1: #17212b;
+            --page: #101820;
+            --text-primary: #f0f4f7;
+            --text-secondary: #b9c4cd;
+            --muted: #94a2ae;
+            --grid: #2c3a46;
+            --border: rgba(255,255,255,0.14);
+            --accent: #2a72c6;
+            --warm: #f0804f;
+            --warn-bg: #3a251b;
+            --heat-0: #17212b;
+            --heat-1: #0f3a6e;
+            --heat-2: #1c5cab;
+            --heat-3: #3987e5;
+            --heat-4: #86b6ef;
+            --heat-5: #e4f0fd;
+            color-scheme: dark;
+        }
+
+        // FCC twinning explorer
+        .tw-root {
+            --panel: #17212b;
+            --line: #2c3a46;
+            --txt: #cfd8df;
+            --mut: #9dabb7;
+            --ink: #f0f4f7;
+            --tint: #1f2b36;
+            --acc: #86c5ec;
+            --acc2: #b5dcf5;
+
+            #tw-panel button.b,
+            #tw-toolbar button.b {
+                background: #22303c;
+            }
+
+            #tw-panel button.b.on,
+            #tw-toolbar button.b.on {
+                background: #1c3d52;
+            }
+
+            #tw-panel button.b.p {
+                background: #1d6fa3;
+                border-color: #1d6fa3;
+            }
+
+            .chip.h {
+                color: #ff9c99;
+            }
+
+            .chip.f {
+                color: #7fd68e;
+            }
+        }
+    }
+}
