@@ -6,9 +6,13 @@
 <title>Kikuchi tilt navigator</title>
 <script>
 if(window.self!==window.top){
-  // Inside the site page, follow the site's dark mode button
-  const r=document.documentElement,sync=()=>{try{r.dataset.theme=localStorage.getItem("theme")==="dark"?"dark":"light"}catch(e){r.dataset.theme="light"}};
-  r.classList.add("embed");sync();addEventListener("storage",sync);
+  // Inside the site page, follow the page's light or dark mode
+  const r=document.documentElement;
+  r.classList.add("embed");r.dataset.theme="light";
+  try{
+    const page=parent.document.documentElement,sync=()=>{r.dataset.theme=page.dataset.theme==="dark"?"dark":"light"};
+    sync();new MutationObserver(sync).observe(page,{attributeFilter:["data-theme"]});
+  }catch(e){}
 }
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
